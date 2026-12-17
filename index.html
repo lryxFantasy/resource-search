@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>资源搜索 · 全网电子书聚合</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>&#128218;</text></svg>">
+<style>
+:root{--bg:#07080d;--card:#12161f;--line:#232936;--line2:#2e3648;--fg:#e8ecf4;--fg2:#9aa4b8;--fg3:#6b7488;--accent:#7f93ff;--accent2:#4fd6c4;--radius:16px;--maxw:960px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(127,147,255,.16),transparent 60%),radial-gradient(700px 400px at 92% 5%,rgba(79,214,196,.11),transparent 62%),var(--bg);color:var(--fg);font:400 15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;min-height:100vh}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px calc(50px + env(safe-area-inset-bottom))}
+header{padding:calc(46px + env(safe-area-inset-top)) 0 28px;text-align:center}
+.eyebrow{font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--accent2);letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(27px,6vw,42px);line-height:1.2;margin:14px 0 8px;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--fg2);font-size:14px;margin:0 0 26px}
+.searchbar{display:flex;gap:9px;max-width:680px;margin:0 auto;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:220px;background:var(--card);border:1px solid var(--line2);color:var(--fg);border-radius:12px;padding:14px 16px;font-size:15px;outline:none}
+.searchbar input:focus{border-color:var(--accent)}
+.searchbar button{background:linear-gradient(100deg,var(--accent),#6a7bff);color:#fff;border:0;border-radius:12px;padding:0 24px;font-size:15px;font-weight:600;cursor:pointer}
+.hot{margin:14px auto 0;color:var(--fg3);font-size:12.5px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hot b{cursor:pointer;border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-weight:500;color:var(--fg2)}
+.hot b:hover{border-color:var(--accent);color:var(--fg)}
+.stats{color:var(--fg3);font:500 12px/1.6 ui-monospace,Menlo,monospace;text-align:center;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;text-decoration:none;color:inherit;transition:border-color .16s,transform .16s}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card .t{font-weight:600;font-size:14px;line-height:1.45;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .a{color:var(--fg3);font-size:12px;margin-bottom:10px}
+.card .f{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--accent2);border:1px solid var(--line2);border-radius:5px;padding:4px 7px;margin-right:6px}
+.card .dl{display:inline-flex;gap:5px;align-items:center;color:var(--accent);font-size:12px;font-weight:600;margin-top:10px}
+.empty{text-align:center;color:var(--fg3);padding:50px 10px}
+footer.site{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--fg3);font:500 12px/1.7 ui-monospace,Menlo,monospace}
+footer.site a{color:var(--fg2);border-bottom:1px solid var(--line2)}
+a.top{position:fixed;right:22px;bottom:22px;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--fg2);font-size:13px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="eyebrow">&#128218; 资源搜索</span>
+<h1>搜书，只是其中<em>一部分</em></h1>
+<p class="sub">浏览器直连 Internet Archive / OpenLibrary 开放 API · 纯静态，无需后端 · 点开即下真电子书</p>
+<div class="searchbar">
+<input id="q" placeholder="搜书名 / 作者，如 蝇王、三体、Python 教程" autocomplete="off">
+<button id="go">搜索</button>
+</div>
+<div class="hot"><span>试试：</span><b>蝇王</b><b>三体</b><b>Lord of the Flies</b><b>Python</b></div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="grid" id="grid"></div>
+<br><br>
+<footer.site>
+<span>资源搜索 · GitHub Pages 静态版 · 数据来自 Internet Archive / OpenLibrary</span>
+<a href="https://lryxfantasy.github.io/">&#8592; 返回作品集</a>
+</footer.site>
+</div>
+<a class="top" href="#q">&#8593; 顶部</a>
+<script>
+const $q=document.getElementById('q'),$go=document.getElementById('go'),$grid=document.getElementById('grid'),$stats=document.getElementById('stats');
+const IA='https://archive.org', OL='https://openlibrary.org';
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// 中文查询补英文等价（IA 英文库命中率高）
+const EN={'蝇王':'Lord of the Flies','三体':'Three Body Problem','百年孤独':'One Hundred Years of Solitude'};
+function queries(q){const out=[q];if(EN[q])out.push(EN[q]);else if(/[\u4e00-\u9fa5]/.test(q)){/* 纯中文无映射，仍按原词试 */}return out;}
+async function searchIA(q){
+  const url=IA+'/advancedsearch.php?q='+encodeURIComponent('title:("'+q+'") AND mediatype:texts')+'&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows=12&output=json';
+  const jr=await j(url);
+  const docs=jr.response.docs;
+  const out=[];
+  await Promise.all(docs.map(async d=>{
+    try{
+      const m=await j(IA+'/metadata/'+encodeURIComponent(d.identifier));
+      const files=(m.files||[]).filter(f=>/\.(epub|pdf)$/i.test(f.name)&&!/encrypted|lcp/i.test(f.name));
+      for(const f of files){
+        out.push({title:d.title||f.name,author:Array.isArray(d.creator)?d.creator.join(', '):(d.creator||''),fmt:f.name.split('.').pop().toLowerCase(),url:IA+'/download/'+encodeURIComponent(d.identifier)+'/'+encodeURIComponent(f.name),size:f.size?Math.round(f.size/1048576)+'MB':''});
+      }
+    }catch(e){}
+  }));
+  return out;
+}
+async function searchOL(q){
+  try{
+    const jr=await j(OL+'/search.json?q='+encodeURIComponent(q)+'&limit=6&fields=key,title,author_name,cover_i');
+    return (jr.docs||[]).filter(d=>d.cover_i).map(d=>({title:d.title,author:(d.author_name||[]).join(', '),fmt:'封面',url:'https://covers.openlibrary.org/b/id/'+d.cover_i+'-L.jpg',cover:true}));
+  }catch(e){return [];}
+}
+async function run(q){
+  q=q.trim();if(!q)return;
+  $stats.textContent='搜索中…';$grid.innerHTML='';
+  let all=[];
+  for(const qq of queries(q)){
+    try{all=all.concat(await searchIA(qq));}catch(e){}
+  }
+  // 去重
+  const seen=new Set();all=all.filter(x=>{const k=x.url;if(seen.has(k))return false;seen.add(k);return true;});
+  if(!all.length){
+    const covers=await searchOL(q);
+    if(covers.length){all=covers;}
+  }
+  $stats.textContent=all.length?('找到 '+all.length+' 个结果 · 来自 Internet Archive'+(all.some(x=>x.cover)?' / OpenLibrary':'')):'没有找到可直下的电子书，换个关键词试试';
+  $grid.innerHTML=all.map(x=>'<a class="card" href="'+esc(x.url)+'" target="_blank" rel="noopener"><div class="t">'+esc(x.title)+'</div><div class="a">'+esc(x.author)+'</div>'+(x.cover?'<img src="'+esc(x.url)+'" style="max-height:180px;border-radius:8px">':'<span class="f">'+esc(x.fmt.toUpperCase())+'</span> <span style="color:var(--fg3);font-size:12px">'+esc(x.size)+'</span>')+'<div class="dl">'+(x.cover?'查看封面':'下载 / 打开')+' &#8599;</div></a>').join('');
+}
+$go.onclick=()=>run($q.value);
+$q.onkeydown=e=>{if(e.key==='Enter')run($q.value);};
+document.querySelectorAll('.hot b').forEach(b=>b.onclick=()=>{$q.value=b.textContent;run(b.textContent);});
+</script>
+</body>
+</html>
